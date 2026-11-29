@@ -48,7 +48,7 @@ def get_prices():
         conn.close()
 
 
-# Liefert alle Messpunkte einer Tankstelle für heute oder die letzten sieben Tage.
+# Liefert Messpunkte fuer einen der vier rollierenden Zeitraeume.
 # Die Zeitgrenzen werden anhand der lokalen Uhrzeit des NAS gebildet.
 def get_history(station_id, period):
     now = datetime.datetime.now()
@@ -56,8 +56,13 @@ def get_history(station_id, period):
         start = now.strftime('%Y-%m-%d') + ' 00:00:00'
         label = 'Heute'
     else:
-        start = (now - datetime.timedelta(days=7)).strftime('%Y-%m-%d %H:%M:%S')
-        label = 'Letzte 7 Tage'
+        ranges = {
+            'week': (7, 'Letzte 7 Tage'),
+            'month': (30, 'Letzte 30 Tage'),
+            'sixmonths': (183, 'Letzte 6 Monate')
+        }
+        days, label = ranges[period]
+        start = (now - datetime.timedelta(days=days)).strftime('%Y-%m-%d %H:%M:%S')
     end = now.strftime('%Y-%m-%d %H:%M:%S')
     conn = db_connect()
     try:
@@ -79,7 +84,6 @@ def get_history(station_id, period):
         }
     finally:
         conn.close()
-
 
 # Ermittelt pro Tankstelle den niedrigsten gespeicherten Preis des heutigen Tages.
 # Für den Tiefstpreis wird zusätzlich der früheste passende Messzeitpunkt gesucht.
@@ -422,9 +426,9 @@ class Handler(BaseHTTPRequestHandler):
                                    json.dumps({'error':'station_id ungueltig'}))
                     return
                 period = params.get('period', ['today'])[0]
-                if period not in ('today', 'week'):
+                if period not in ('today', 'week', 'month', 'sixmonths'):
                     self.send_body(400, 'application/json; charset=utf-8',
-                                   json.dumps({'error':'period muss today oder week sein'}))
+                                   json.dumps({'error':'period muss today, week, month oder sixmonths sein'}))
                     return
                 conn = db_connect()
                 try:
