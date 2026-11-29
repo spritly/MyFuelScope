@@ -159,14 +159,14 @@ try {
         }
     }
 
-    Write-Host "=== 3/3 Tages- und Wochenverlauf abrufen ===" -ForegroundColor Cyan
+    Write-Host "=== 3/3 Verlauf fuer vier Zeitraeume abrufen ===" -ForegroundColor Cyan
     # 3) Für jede freigegebene Station Tages- und Wochenverlauf abrufen und validieren.
     $historyStations = @()
 
     foreach ($id in $allowedIds) {
         $periodData = @{}
 
-        foreach ($period in @("today", "week")) {
+        foreach ($period in @("today", "week", "month", "sixmonths")) {
             $path = "/api/history?station_id=$id&period=$period"
             $history = Get-ApiJson $path
 
@@ -208,6 +208,8 @@ try {
             station_id = $id
             today      = $periodData["today"]
             week       = $periodData["week"]
+            month      = $periodData["month"]
+            sixmonths  = $periodData["sixmonths"]
         }
     }
 
@@ -252,7 +254,7 @@ try {
     Write-Host "`nEXPORT ERFOLGREICH" -ForegroundColor Green
     Write-Host "Aktuelle Preise: $($current.Count)"
     Write-Host "Tagestiefstände: $($lows.Count)"
-    Write-Host "Verlauf: $($historyStations.Count) Stationen, jeweils heute und letzte 7 Tage"
+    Write-Host "Verlauf: $($historyStations.Count) Stationen, jeweils heute, 7 Tage, 30 Tage und 6 Monate"
     Write-Host "Aktuelle Datensätze ohne Preis: $(@($current | Where-Object { $null -eq $_.price_eur }).Count)"
     Get-Item (Join-Path $targetDir "aktuelle_preise.json"),
              (Join-Path $targetDir "tagestiefstaende.json"),
