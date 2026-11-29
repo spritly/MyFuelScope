@@ -4,8 +4,8 @@ $ErrorActionPreference = "Stop"
 
 # Pfade zu PowerShell und den beiden nacheinander ausgeführten Skripten.
 $powerShellExe = Join-Path $PSHOME "powershell.exe"
-$exportScript = "E:\MyFuelScope\Skripte\MyFuelScope_export.ps1"
-$publishScript = "E:\MyFuelScope\Skripte\MyFuelScope_publish_github.ps1"
+$exportScript = "E:\MyFuelScope\Git\Skripte\MyFuelScope_export.ps1"
+$publishScript = "E:\MyFuelScope\Git\Skripte\MyFuelScope_publish_github.ps1"
 
 # Beide Teilskripte in definierter Reihenfolge mit einem frischen PowerShell-Prozess starten.
 foreach ($script in @($exportScript, $publishScript)) {
