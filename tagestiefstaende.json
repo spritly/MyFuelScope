@@ -2,14 +2,14 @@
     {
         "station_id":  1126532,
         "name":  "Avanti Metro",
-        "low_price":  1.504,
-        "low_at":  "2026-11-29 11:00:02"
+        "low_price":  1.502,
+        "low_at":  "2026-11-29 13:00:01"
     },
     {
         "station_id":  1354801,
         "name":  "Avanti West",
-        "low_price":  1.504,
-        "low_at":  "2026-11-29 11:00:02"
+        "low_price":  1.502,
+        "low_at":  "2026-11-29 13:00:01"
     },
     {
         "station_id":  35847,
@@ -20,19 +20,19 @@
     {
         "station_id":  1354682,
         "name":  "Jet B54",
-        "low_price":  1.507,
-        "low_at":  "2026-11-29 12:00:02"
+        "low_price":  1.506,
+        "low_at":  "2026-11-29 13:00:01"
     },
     {
         "station_id":  1354928,
         "name":  "Jet West",
-        "low_price":  1.509,
-        "low_at":  "2026-11-29 11:00:02"
+        "low_price":  1.508,
+        "low_at":  "2026-11-29 13:00:01"
     },
     {
         "station_id":  1471187,
         "name":  "Turmöl B54",
-        "low_price":  1.504,
-        "low_at":  "2026-11-29 11:00:02"
+        "low_price":  1.502,
+        "low_at":  "2026-11-29 13:00:01"
     }
 ]
