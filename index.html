@@ -93,6 +93,16 @@ footer{color:#64748b;font-size:13px;margin-top:18px}
       <svg id="chartWeek" class="chart" viewBox="0 0 500 220" role="img" aria-label="Preisverlauf der letzten sieben Tage"></svg>
       <div id="metaWeek" class="chartmeta"></div>
     </div>
+    <div class="chartbox">
+      <h3>Letzte 30 Tage</h3>
+      <svg id="chartMonth" class="chart" viewBox="0 0 500 220" role="img" aria-label="Preisverlauf der letzten 30 Tage"></svg>
+      <div id="metaMonth" class="chartmeta"></div>
+    </div>
+    <div class="chartbox">
+      <h3>Letzte 6 Monate</h3>
+      <svg id="chartSixMonths" class="chart" viewBox="0 0 500 220" role="img" aria-label="Preisverlauf der letzten sechs Monate"></svg>
+      <div id="metaSixMonths" class="chartmeta"></div>
+    </div>
   </div>
 </section>
 
@@ -276,110 +286,63 @@ function drawChart(svgId,metaId,points,period){
   let min=Math.min(...vals),max=Math.max(...vals);
   if(min===max){min-=0.01;max+=0.01;}
   const left=52,right=485,top=18,bottom=178;
-  const t=valid.map(p=>new Date(String(p.captured_at).replace(" ","T")));
-  const validTimes=t.map(d=>d.getTime()).filter(Number.isFinite);
-  if(!validTimes.length){
+  const dates=valid.map(p=>new Date(String(p.captured_at).replace(" ","T")));
+  const pts=valid.map((p,index)=>({p,date:dates[index]})).filter(o=>Number.isFinite(o.date.getTime()));
+  if(!pts.length){
     svg.append(svgNode("text",{x:250,y:105,"text-anchor":"middle",fill:"#64748b","font-size":14},"Zeitangaben ungültig"));
     el(metaId).textContent="Verlauf derzeit nicht darstellbar.";
     return;
   }
-
-  let tmin,tmax,tickTimes=[];
+  let tmin,tmax,ticks=[];
   if(period==="today"){
-    const dayStart=new Date();
-    dayStart.setHours(0,0,0,0);
-    const dayEnd=new Date(dayStart);
-    dayEnd.setDate(dayEnd.getDate()+1);
-    tmin=dayStart.getTime();
-    tmax=dayEnd.getTime();
+    const start=new Date(); start.setHours(0,0,0,0);
+    const end=new Date(start); end.setDate(end.getDate()+1);
+    tmin=start.getTime(); tmax=end.getTime();
     for(let hour=0;hour<=24;hour+=3){
-      tickTimes.push({time:tmin+hour*60*60*1000,label:String(hour).padStart(2,"0")+":00",showLabel:true,edge:hour===0?"start":hour===24?"end":null});
+      const tick=new Date(start); tick.setHours(tick.getHours()+hour);
+      ticks.push({time:tick.getTime(),label=String(hour).padStart(2,"0")+":00"});
     }
   }else{
-    const firstDate=new Date(Math.min(...validTimes));
-    firstDate.setHours(0,0,0,0);
-    const lastDate=new Date(Math.max(...validTimes));
-    lastDate.setHours(0,0,0,0);
-    const rangeStart=firstDate.getTime();
-    const rangeEnd=lastDate.getTime()+24*60*60*1000;
-    tmin=rangeStart;
-    tmax=rangeEnd;
-    const sixHours=6*60*60*1000;
-    for(let time=tmin,index=0;time<=tmax;time+=sixHours,index++){
-      const tickDate=new Date(time);
-      tickTimes.push({
-        time,
-        dateLabel:tickDate.toLocaleDateString("de-AT",{day:"2-digit",month:"2-digit"}),
-        timeLabel:tickDate.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit",hour12:false}),
-        showLabel:tickDate.getHours()===0,
-        edge:time===tmin?"start":time===tmax?"end":null
-      });
+    const first=new Date(pts[0].date); first.setHours(0,0,0,0);
+    const last=new Date(pts[pts.length-1].date); last.setHours(0,0,0,0);
+    const end=new Date(last); end.setDate(end.getDate()+1);
+    tmin=first.getTime(); tmax=end.getTime();
+    const step=period==="week"?1:(period==="month"?5:30);
+    for(let tick=new Date(first);tick<=end;tick.setDate(tick.getDate()+step)){
+      ticks.push({time:tick.getTime(),label:tick.toLocaleDateString("de-AT",{day:"2-digit",month:"2-digit"})});
+    }
+    if(ticks.length && ticks[ticks.length-1].time!==end.getTime()){
+      ticks.push({time:end.getTime(),label:end.toLocaleDateString("de-AT",{day:"2-digit",month:"2-digit"})});
     }
   }
-
   const xTime=time=>tmax===tmin?(left+right)/2:left+(time-tmin)/(tmax-tmin)*(right-left);
-  const x=i=>xTime(t[i].getTime());
-  const y=v=>bottom-(v-min)/(max-min)*(bottom-top);
-
-  for(const tick of tickTimes){
+  const y=value=>bottom-(value-min)/(max-min)*(bottom-top);
+  for(const tick of ticks){
     const xx=xTime(tick.time);
-    svg.append(svgNode("line",{
-      x1:xx,y1:top,x2:xx,y2:bottom,
-      stroke:period==="week" && new Date(tick.time).getHours()===0?"#64748b":"#e2e8f0","stroke-width":1
-    }));
-    if(tick.showLabel){
-      const anchor=tick.edge||"middle";
-      if(period==="today"){
-        svg.append(svgNode("text",{
-          x:xx,y:202,
-          "text-anchor":anchor,
-          fill:"#64748b","font-size":11
-        },tick.label));
-      }else{
-        svg.append(svgNode("text",{
-          x:xx,y:202,
-          "text-anchor":anchor,
-          fill:"#64748b","font-size":11
-        },tick.dateLabel));
-      }
-    }
+    svg.append(svgNode("line",{x1:xx,y1:top,x2:xx,y2:bottom,stroke:"#e2e8f0","stroke-width":1}));
+    svg.append(svgNode("text",{x:xx,y:202,"text-anchor":tick.time===tmin?"start":tick.time===tmax?"end":"middle",fill:"#64748b","font-size":10},tick.label));
   }
-
-  for(let i=0;i<=4;i++){
-    const value=min+(max-min)*i/4, yy=y(value);
+  for(let n=0;n<=4;n++){
+    const value=min+(max-min)*n/4,yy=y(value);
     svg.append(svgNode("line",{x1:left,y1:yy,x2:right,y2:yy,stroke:"#e2e8f0","stroke-width":1}));
     svg.append(svgNode("text",{x:left-7,y:yy+4,"text-anchor":"end",fill:"#64748b","font-size":11},value.toLocaleString("de-AT",{minimumFractionDigits:3,maximumFractionDigits:3})));
   }
-
-  const pts=valid.map((p,i)=>({p,i,date:t[i]})).filter(o=>Number.isFinite(o.date.getTime()));
-  if(!pts.length){el(metaId).textContent="Keine gültigen Zeitangaben.";return;}
-  const path=pts.map((o,j)=>(j?"L":"M")+x(o.i).toFixed(2)+" "+y(Number(o.p.price_eur)).toFixed(2)).join(" ");
+  const path=pts.map((o,index)=>(index?"L":"M")+xTime(o.date.getTime()).toFixed(2)+" "+y(Number(o.p.price_eur)).toFixed(2)).join(" ");
   svg.append(svgNode("path",{d:path,fill:"none",stroke:"#15803d","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
-
-  if(period!=="today" && period!=="week"){
-    const first=pts[0],last=pts[pts.length-1];
-    svg.append(svgNode("text",{x:left,y:202,fill:"#64748b","font-size":11},timeText(first.p.captured_at,true)));
-    svg.append(svgNode("text",{x:right,y:202,"text-anchor":"end",fill:"#64748b","font-size":11},timeText(last.p.captured_at,true)));
-  }
-  el(metaId).textContent=valid.length+" Messpunkte · Tiefststand "+priceText(Math.min(...vals))+" · Höchststand "+priceText(Math.max(...vals));
-}
-function updateNextTime(){
-  const now=new Date();
-  const next=new Date(now);
-  next.setMinutes(1,0,0);
-  next.setHours(now.getHours()+1);
-  el("nextUpdate").textContent=next.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})+" Uhr";
+  el(metaId).textContent=pts.length+" Messpunkte · Tiefststand "+priceText(Math.min(...vals))+" · Höchststand "+priceText(Math.max(...vals));
 }
 function renderCharts(){
   const id=Number(el("stationSelect").value);
   const record=historyById.get(id);
-  if(!record){
-    drawChart("chartToday","metaToday",[],"today");
-    drawChart("chartWeek","metaWeek",[],"week");
-    return;
+  const charts=[
+    ["chartToday","metaToday","today"],
+    ["chartWeek","metaWeek","week"],
+    ["chartMonth","metaMonth","month"],
+    ["chartSixMonths","metaSixMonths","sixmonths"]
+  ];
+  for(const chart of charts){
+    drawChart(chart[0],chart[1],record&&record[chart[2]]&&record[chart[2]].points,chart[2]);
   }
-  drawChart("chartToday","metaToday",record.today&&record.today.points,"today");
-  drawChart("chartWeek","metaWeek",record.week&&record.week.points,"week");
 }
 async function loadAll(){
   try{
@@ -399,7 +362,7 @@ async function loadAll(){
     historyById=new Map();
     for(const item of history.stations){
       if(!APPROVED_IDS.has(Number(item.station_id))) throw new Error("Nicht freigegebene Tankstelle im Preisverlauf.");
-      for(const period of ["today","week"]){
+      for(const period of ["today","week","month","sixmonths"]){
         if(!item[period]||!Array.isArray(item[period].points)) throw new Error("Fehlende Verlaufspunkte für Tankstelle "+item.station_id+".");
         for(const point of item[period].points){
           if(point.price_eur==null||!Number.isFinite(Number(point.price_eur))||Number(point.price_eur)<=0) throw new Error("Ungültiger historischer Preis.");
