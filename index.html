@@ -300,7 +300,7 @@ function drawChart(svgId,metaId,points,period){
     tmin=start.getTime(); tmax=end.getTime();
     for(let hour=0;hour<=24;hour+=3){
       const tick=new Date(start); tick.setHours(tick.getHours()+hour);
-      ticks.push({time:tick.getTime(),label=String(hour).padStart(2,"0")+":00"});
+      ticks.push({time:tick.getTime(),label:String(hour).padStart(2,"0")+":00"});
     }
   }else{
     const first=new Date(pts[0].date); first.setHours(0,0,0,0);
