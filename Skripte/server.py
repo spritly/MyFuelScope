@@ -85,6 +85,34 @@ def get_history(station_id, period):
     finally:
         conn.close()
 
+
+# Liefert die unveraenderten Brent-Tageswerte fuer die letzten sechs Monate.
+# Fehlende Handelstage bleiben fehlend; es wird nichts interpoliert.
+def get_brent_history(period):
+    if period != 'sixmonths':
+        raise ValueError('period muss sixmonths sein')
+    now = datetime.datetime.now()
+    start = (now - datetime.timedelta(days=183)).strftime('%Y-%m-%d')
+    end = now.strftime('%Y-%m-%d')
+    conn = db_connect()
+    try:
+        rows = conn.execute("""
+            SELECT observation_date, price_usd_per_barrel
+            FROM brent_prices
+            WHERE observation_date >= ? AND observation_date <= ?
+            ORDER BY observation_date ASC
+        """, (start, end)).fetchall()
+        return {
+            'period': period,
+            'label': 'Letzte 6 Monate',
+            'start': start,
+            'end': end,
+            'count': len(rows),
+            'points': [dict(row) for row in rows]
+        }
+    finally:
+        conn.close()
+
 # Ermittelt pro Tankstelle den niedrigsten gespeicherten Preis des heutigen Tages.
 # Für den Tiefstpreis wird zusätzlich der früheste passende Messzeitpunkt gesucht.
 def get_lows():
@@ -416,6 +444,16 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/api/lows':
                 self.send_body(200, 'application/json; charset=utf-8',
                                json.dumps(get_lows(), ensure_ascii=True))
+                return
+            # Brent-Tageswerte fuer den Sechsmonatsvergleich.
+            if path == '/api/brent':
+                period = params.get('period', ['sixmonths'])[0]
+                if period != 'sixmonths':
+                    self.send_body(400, 'application/json; charset=utf-8',
+                                   json.dumps({'error':'period muss sixmonths sein'}))
+                    return
+                self.send_body(200, 'application/json; charset=utf-8',
+                               json.dumps(get_brent_history(period), ensure_ascii=True))
                 return
             # Historische Messpunkte einer Tankstelle; Eingaben werden validiert.
             if path == '/api/history':
