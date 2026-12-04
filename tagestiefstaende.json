@@ -14,20 +14,20 @@
     {
         "station_id":  35847,
         "name":  "BP Frohsdorf",
-        "low_price":  1.669,
-        "low_at":  "2026-12-04 00:00:02"
+        "low_price":  1.629,
+        "low_at":  "2026-12-04 12:00:01"
     },
     {
         "station_id":  1354682,
         "name":  "Jet B54",
-        "low_price":  1.628,
-        "low_at":  "2026-12-04 11:00:01"
+        "low_price":  1.627,
+        "low_at":  "2026-12-04 12:00:01"
     },
     {
         "station_id":  1354928,
         "name":  "Jet West",
-        "low_price":  1.629,
-        "low_at":  "2026-12-04 10:00:02"
+        "low_price":  1.628,
+        "low_at":  "2026-12-04 12:00:01"
     },
     {
         "station_id":  1471187,
