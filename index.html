@@ -357,8 +357,8 @@ function drawSixMonthsChart(svgId,metaId,fuelPoints,brentPoints){
 
   const left=76,right=424,top=38,bottom=178;
   const allTimes=fuel.map(p=>p.time).concat(brent.map(p=>p.time));
-  let startDate=brentData&&brentData.start?new Date(String(brentData.start)+"T00:00:00"):new Date(Math.min(...allTimes));
-  let endDate=brentData&&brentData.end?new Date(String(brentData.end)+"T00:00:00"):new Date(Math.max(...allTimes));
+  let startDate=new Date(Math.min(...allTimes));
+  let endDate=new Date(Math.max(...allTimes));
   if(!Number.isFinite(startDate.getTime())) startDate=new Date(Math.min(...allTimes));
   if(!Number.isFinite(endDate.getTime())) endDate=new Date(Math.max(...allTimes));
   startDate.setHours(0,0,0,0);
@@ -408,13 +408,13 @@ function drawSixMonthsChart(svgId,metaId,fuelPoints,brentPoints){
 
   if(fuel.length){
     const path=fuel.map((p,i)=>(i?"L":"M")+x(p.time).toFixed(2)+" "+fy(p.value).toFixed(2)).join(" ");
-    svg.append(svgNode("path",{d:path,fill:"none",stroke:"#15803d","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    svg.append(svgNode("path",{d:path,fill:"none",stroke:"#15803d","stroke-width":1.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
   }
   if(brent.length){
     const path=brent.map((p,i)=>(i?"L":"M")+x(p.time).toFixed(2)+" "+by(p.value).toFixed(2)).join(" ");
     svg.append(svgNode("path",{d:path,fill:"none",stroke:"#f59e0b","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
     for(const p of brent){
-      svg.append(svgNode("circle",{cx:x(p.time),cy:by(p.value),r:2.5,fill:"#f59e0b"}));
+      svg.append(svgNode("circle",{cx:x(p.time),cy:by(p.value),r:2,fill:"#f59e0b"}));
     }
   }
 
