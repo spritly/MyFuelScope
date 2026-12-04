@@ -293,7 +293,7 @@ try {
     }
 
     # Der Austausch erfolgt erst nach erfolgreicher Erzeugung aller vier temporaeren Dateien.
-    # Erst nach erfolgreicher Erzeugung aller drei Dateien austauschen.
+    # Erst nach erfolgreicher Erzeugung aller vier Dateien austauschen.
     foreach ($file in $tempFiles) {
         Move-Item -LiteralPath $file.Temp -Destination $file.Target -Force
     }
@@ -302,10 +302,12 @@ try {
     Write-Host "Aktuelle Preise: $($current.Count)"
     Write-Host "Tagestiefstände: $($lows.Count)"
     Write-Host "Verlauf: $($historyStations.Count) Stationen, jeweils heute, 7 Tage, 30 Tage und 6 Monate"
+    Write-Host "Brent: $($brentPoints.Count) Tagesmesspunkte (USD/Barrel)"
     Write-Host "Aktuelle Datensätze ohne Preis: $(@($current | Where-Object { $null -eq $_.price_eur }).Count)"
     Get-Item (Join-Path $targetDir "aktuelle_preise.json"),
              (Join-Path $targetDir "tagestiefstaende.json"),
-             (Join-Path $targetDir "preisverlauf.json") |
+             (Join-Path $targetDir "preisverlauf.json"),
+             (Join-Path $targetDir "brent_preise.json") |
         Select-Object Name, Length, LastWriteTime |
         Format-Table -AutoSize
 }
