@@ -126,6 +126,7 @@ const BRAND_FILES = {
 let pricesData = [];
 let lowsById = new Map();
 let historyById = new Map();
+let brentData = null;
 
 function el(id){ return document.getElementById(id); }
 function stationId(x){ return Number(x.station_id); }
@@ -331,27 +332,99 @@ function drawChart(svgId,metaId,points,period){
   svg.append(svgNode("path",{d:path,fill:"none",stroke:"#15803d","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
   el(metaId).textContent=pts.length+" Messpunkte · Tiefststand "+priceText(Math.min(...vals))+" · Höchststand "+priceText(Math.max(...vals));
 }
+function drawSixMonthsChart(svgId,metaId,fuelPoints,brentPoints){
+  const svg=el(svgId);
+  svg.replaceChildren();
+  const fuel=(Array.isArray(fuelPoints)?fuelPoints:[]).map(p=>({
+    time:new Date(String(p.captured_at).replace(" ","T")).getTime(),
+    value:Number(p.price_eur)
+  })).filter(p=>Number.isFinite(p.time)&&Number.isFinite(p.value)&&p.value>0).sort((a,b)=>a.time-b.time);
+  const brent=(Array.isArray(brentPoints)?brentPoints:[]).map(p=>({
+    time:new Date(String(p.observation_date)+"T00:00:00").getTime(),
+    value:Number(p.price_usd_per_barrel)
+  })).filter(p=>Number.isFinite(p.time)&&Number.isFinite(p.value)&&p.value>0).sort((a,b)=>a.time-b.time);
+  if(!fuel.length&&!brent.length){
+    svg.append(svgNode("text",{x:250,y:105,"text-anchor":"middle",fill:"#64748b","font-size":14},"Keine Messwerte fuer diesen Zeitraum"));
+    el(metaId).textContent="Keine Messung vorhanden.";
+    return;
+  }
+  const left=58,right=442,top=30,bottom=178;
+  const allTimes=fuel.map(p=>p.time).concat(brent.map(p=>p.time));
+  const first=new Date(Math.min(...allTimes)); first.setHours(0,0,0,0);
+  const last=new Date(Math.max(...allTimes)); last.setHours(0,0,0,0); last.setDate(last.getDate()+1);
+  const tmin=first.getTime(),tmax=last.getTime();
+  const x=time=>left+(time-tmin)/(tmax-tmin)*(right-left);
+  let fmin=fuel.length?Math.min(...fuel.map(p=>p.value)):0;
+  let fmax=fuel.length?Math.max(...fuel.map(p=>p.value)):1;
+  if(fmin===fmax){fmin-=0.01;fmax+=0.01;}
+  let bmin=brent.length?Math.min(...brent.map(p=>p.value)):0;
+  let bmax=brent.length?Math.max(...brent.map(p=>p.value)):1;
+  if(bmin===bmax){bmin-=1;bmax+=1;}
+  const fy=v=>bottom-(v-fmin)/(fmax-fmin)*(bottom-top);
+  const by=v=>bottom-(v-bmin)/(bmax-bmin)*(bottom-top);
+  for(let tick=new Date(first);tick<=last;tick.setDate(tick.getDate()+30)){
+    const xx=x(tick.getTime());
+    svg.append(svgNode("line",{x1:xx,y1:top,x2:xx,y2:bottom,stroke:"#e2e8f0","stroke-width":1}));
+    svg.append(svgNode("text",{x:xx,y:202,"text-anchor":xx===left?"start":"middle",fill:"#64748b","font-size":10},tick.toLocaleDateString("de-AT",{day:"2-digit",month:"2-digit"})));
+  }
+  for(let n=0;n<=4;n++){
+    const yy=top+(bottom-top)*n/4;
+    const fv=fmax-(fmax-fmin)*n/4;
+    const bv=bmax-(bmax-bmin)*n/4;
+    svg.append(svgNode("line",{x1:left,y1:yy,x2:right,y2:yy,stroke:"#e2e8f0","stroke-width":1}));
+    if(fuel.length) svg.append(svgNode("text",{x:left-7,y:yy+4,"text-anchor":"end",fill:"#15803d","font-size":10},fv.toLocaleString("de-AT",{minimumFractionDigits:3,maximumFractionDigits:3})));
+    if(brent.length) svg.append(svgNode("text",{x:right+7,y:yy+4,"text-anchor":"start",fill:"#d97706","font-size":10},bv.toLocaleString("de-AT",{maximumFractionDigits:0})));
+  }
+  if(fuel.length){
+    const path=fuel.map((p,i)=>(i?"L":"M")+x(p.time).toFixed(2)+" "+fy(p.value).toFixed(2)).join(" ");
+    svg.append(svgNode("path",{d:path,fill:"none",stroke:"#15803d","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
+  }
+  if(brent.length){
+    const path=brent.map((p,i)=>(i?"L":"M")+x(p.time).toFixed(2)+" "+by(p.value).toFixed(2)).join(" ");
+    svg.append(svgNode("path",{d:path,fill:"none",stroke:"#f59e0b","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    for(const p of brent){
+      svg.append(svgNode("circle",{cx:x(p.time),cy:by(p.value),r:2.5,fill:"#f59e0b"}));
+    }
+  }
+  el(metaId).textContent="Benzin 95: "+fuel.length+" Messpunkte (EUR/L) · Brent: "+brent.length+" Tageswerte (USD/Barrel)";
+}
 function renderCharts(){
   const id=Number(el("stationSelect").value);
   const record=historyById.get(id);
   const charts=[
     ["chartToday","metaToday","today"],
     ["chartWeek","metaWeek","week"],
-    ["chartMonth","metaMonth","month"],
-    ["chartSixMonths","metaSixMonths","sixmonths"]
+    ["chartMonth","metaMonth","month"]
   ];
   for(const chart of charts){
     drawChart(chart[0],chart[1],record&&record[chart[2]]&&record[chart[2]].points,chart[2]);
   }
+  drawSixMonthsChart("chartSixMonths","metaSixMonths",
+    record&&record.sixmonths&&record.sixmonths.points,
+    brentData&&brentData.points);
 }
 async function loadAll(){
   try{
-    const [prices,lows,history]=await Promise.all([
+    const [prices,lows,history,brent]=await Promise.all([
       fetchJson("aktuelle_preise.json"),
       fetchJson("tagestiefstaende.json"),
-      fetchJson("preisverlauf.json")
+      fetchJson("preisverlauf.json"),
+      fetchJson("brent_preise.json")
     ]);
     pricesData=safePrices(prices);
+    if(!brent||brent.period!=="sixmonths"||!Array.isArray(brent.points)||brent.points.length<1) {
+      throw new Error("Format der Brent-Daten ist ungültig.");
+    }
+    let previousBrentDate="";
+    for(const point of brent.points){
+      if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(point.observation_date))||
+         String(point.observation_date)<=previousBrentDate||
+         !Number.isFinite(Number(point.price_usd_per_barrel))||Number(point.price_usd_per_barrel)<=0) {
+        throw new Error("Ungueltiger Brent-Messpunkt.");
+      }
+      previousBrentDate=String(point.observation_date);
+    }
+    brentData=brent;
     if(!Array.isArray(lows)) throw new Error("Format der Tagestiefstände ist ungültig.");
     lowsById=new Map();
     for(const item of lows){
