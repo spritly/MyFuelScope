@@ -412,7 +412,7 @@ function drawSixMonthsChart(svgId,metaId,fuelPoints,brentPoints){
   }
   if(brent.length){
     const path=brent.map((p,i)=>(i?"L":"M")+x(p.time).toFixed(2)+" "+by(p.value).toFixed(2)).join(" ");
-    svg.append(svgNode("path",{d:path,fill:"none",stroke:"#f59e0b","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    svg.append(svgNode("path",{d:path,fill:"none",stroke:"#f59e0b","stroke-width":1.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
     for(const p of brent){
       svg.append(svgNode("circle",{cx:x(p.time),cy:by(p.value),r:2,fill:"#f59e0b"}));
     }
