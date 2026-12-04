@@ -218,8 +218,51 @@ try {
         stations     = $historyStations
     }
 
-    # Erst wenn alle Datensätze geprüft sind, die drei JSON-Ausgaben vorbereiten.
-    # Alle Daten wurden validiert. Zuerst drei temporäre Dateien schreiben.
+    Write-Host "=== Brent-Tageswerte abrufen ===" -ForegroundColor Cyan
+    $brentRaw = Get-ApiJson "/api/brent?period=sixmonths"
+    if ([string]$brentRaw.period -ne "sixmonths" -or $brentRaw.points -isnot [System.Array]) {
+        throw "Brent-API lieferte ein ungueltiges Datenformat."
+    }
+
+    $brentPoints = @()
+    $previousDate = ""
+    foreach ($point in $brentRaw.points) {
+        $dateValue = [datetime]::MinValue
+        if (-not [datetime]::TryParseExact(
+            [string]$point.observation_date,
+            "yyyy-MM-dd",
+            [Globalization.CultureInfo]::InvariantCulture,
+            [Globalization.DateTimeStyles]::None,
+            [ref]$dateValue
+        )) {
+            throw "Ungueltiges Brent-Beobachtungsdatum."
+        }
+        if ([string]$point.observation_date -le $previousDate) {
+            throw "Brent-Beobachtungsdaten sind nicht streng aufsteigend sortiert."
+        }
+        $previousDate = [string]$point.observation_date
+        Test-PositivePrice $point.price_usd_per_barrel "Brent $previousDate"
+        $brentPoints += [PSCustomObject]@{
+            observation_date = $previousDate
+            price_usd_per_barrel = $point.price_usd_per_barrel
+        }
+    }
+    if ($brentPoints.Count -lt 1) {
+        throw "Keine Brent-Messpunkte im Sechsmonatszeitraum vorhanden."
+    }
+    $brentOutput = [PSCustomObject]@{
+        generated_at = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
+        period = "sixmonths"
+        label = [string]$brentRaw.label
+        start = [string]$brentRaw.start
+        end = [string]$brentRaw.end
+        count = $brentPoints.Count
+        points = $brentPoints
+    }
+    Write-Host "Brent: $($brentPoints.Count) Tagesmesspunkte"
+
+    # Erst wenn alle Datensaetze geprueft sind, die vier JSON-Ausgaben vorbereiten.
+    # Alle Daten wurden validiert. Zuerst vier temporaere Dateien schreiben.
     $outputs = @(
         @{
             Name = "aktuelle_preise.json"
@@ -232,6 +275,10 @@ try {
         @{
             Name = "preisverlauf.json"
             Data = $historyOutput
+        },
+        @{
+            Name = "brent_preise.json"
+            Data = $brentOutput
         }
     )
 
@@ -245,7 +292,7 @@ try {
         }
     }
 
-    # Der Austausch erfolgt erst nach erfolgreicher Erzeugung aller drei temporären Dateien.
+    # Der Austausch erfolgt erst nach erfolgreicher Erzeugung aller vier temporaeren Dateien.
     # Erst nach erfolgreicher Erzeugung aller drei Dateien austauschen.
     foreach ($file in $tempFiles) {
         Move-Item -LiteralPath $file.Temp -Destination $file.Target -Force
