@@ -417,7 +417,7 @@ async function loadAll(){
     }
     let previousBrentDate="";
     for(const point of brent.points){
-      if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(point.observation_date))||
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(String(point.observation_date))||
          String(point.observation_date)<=previousBrentDate||
          !Number.isFinite(Number(point.price_usd_per_barrel))||Number(point.price_usd_per_barrel)<=0) {
         throw new Error("Ungueltiger Brent-Messpunkt.");
