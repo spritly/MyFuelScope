@@ -1,4 +1,4 @@
-﻿# Validiert die drei vorbereiteten JSON-Dateien und veröffentlicht ausschließlich diese Dateien via Git.
+﻿# Validiert die vier vorbereiteten JSON-Dateien und veröffentlicht ausschließlich diese Dateien via Git.
 # Unerwartete Repository-Änderungen führen zum Abbruch, damit nichts Fremdes committet wird.
 $ErrorActionPreference = "Stop"
 
@@ -8,7 +8,8 @@ $repo = "E:\MyFuelScope\Git"
 $files = @(
     "aktuelle_preise.json",
     "tagestiefstaende.json",
-    "preisverlauf.json"
+    "preisverlauf.json",
+    "brent_preise.json"
 )
 $tempFiles = @()
 
@@ -53,7 +54,7 @@ try {
     }
 
     # Jede Quelldatei wird vor dem Kopieren anhand ihrer erwarteten Struktur validiert.
-    Write-Host "=== Drei JSON-Dateien validieren und übernehmen ==="
+    Write-Host "=== Vier JSON-Dateien validieren und übernehmen ==="
     foreach ($name in $files) {
         $source = Join-Path $sourceDir $name
         $target = Join-Path $repo $name
@@ -102,6 +103,32 @@ try {
                     }
                 }
             }
+            "brent_preise.json" {
+                if ($null -eq $json.generated_at -or $json.period -ne "sixmonths" -or
+                    $json.points -isnot [System.Array] -or $json.points.Count -lt 1) {
+                    throw "$name muss Brent-Tageswerte fuer sixmonths enthalten."
+                }
+                if ([int]$json.count -ne $json.points.Count) {
+                    throw "Messpunktzahl stimmt in $name nicht."
+                }
+                $previousDate = ""
+                foreach ($point in $json.points) {
+                    $dateValue = [datetime]::MinValue
+                    if (-not [datetime]::TryParseExact(
+                        [string]$point.observation_date,
+                        "yyyy-MM-dd",
+                        [Globalization.CultureInfo]::InvariantCulture,
+                        [Globalization.DateTimeStyles]::None,
+                        [ref]$dateValue
+                    ) -or [string]$point.observation_date -le $previousDate) {
+                        throw "Ungueltiges oder unsortiertes Brent-Datum in $name."
+                    }
+                    if ($null -eq $point.price_usd_per_barrel -or [double]$point.price_usd_per_barrel -le 0) {
+                        throw "Ungueltiger Brent-Preis in $name."
+                    }
+                    $previousDate = [string]$point.observation_date
+                }
+            }
         }
 
         # Unveränderte Bytes kopieren; keine JSON-Neuserialisierung.
@@ -134,7 +161,7 @@ try {
     $staged = @($staged | Where-Object { $_ })
 
     if ($staged.Count -eq 0) {
-        Write-Host "Keine Änderungen an den drei JSON-Dateien; kein Commit nötig."
+        Write-Host "Keine Aenderungen an den vier JSON-Dateien; kein Commit nötig."
         exit 0
     }
 
@@ -147,7 +174,7 @@ try {
     Run-Git @("commit", "-m", "Update fuel price data")
     Run-Git @("push", "origin", "main")
 
-    Write-Host "VERÖFFENTLICHUNG ERFOLGREICH: Alle drei JSON-Dateien übertragen." -ForegroundColor Green
+    Write-Host "VERÖFFENTLICHUNG ERFOLGREICH: Alle vier JSON-Dateien uebertragen." -ForegroundColor Green
 }
 catch {
     # Veröffentlichungsfehler ausgeben und dem Task Scheduler als Fehler signalisieren.
