@@ -140,6 +140,13 @@ function priceText(value){
   if(value === null || value === undefined || !Number.isFinite(Number(value)) || Number(value)<=0) return "Keine Messung";
   return Number(value).toLocaleString("de-AT",{minimumFractionDigits:3,maximumFractionDigits:3})+" €";
 }
+function updateNextTime(){
+  const now=new Date();
+  const next=new Date(now);
+  next.setMinutes(1,0,0);
+  if(next<=now) next.setHours(next.getHours()+1);
+  el("nextUpdate").textContent=next.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"})+" Uhr";
+}
 function timeText(value, withDate=true){
   if(!value) return "Unbekannt";
   const s=String(value);
