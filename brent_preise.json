@@ -1,10 +1,10 @@
 {
-    "generated_at":  "2026-12-10 08:01:09",
+    "generated_at":  "2026-12-10 09:01:08",
     "period":  "sixmonths",
     "label":  "Letzte 6 Monate",
     "start":  "2026-06-10",
     "end":  "2026-12-10",
-    "count":  32,
+    "count":  37,
     "points":  [
                    {
                        "observation_date":  "2026-10-19",
@@ -133,6 +133,26 @@
                    {
                        "observation_date":  "2026-12-01",
                        "price_usd_per_barrel":  98.28
+                   },
+                   {
+                       "observation_date":  "2026-12-02",
+                       "price_usd_per_barrel":  101.81
+                   },
+                   {
+                       "observation_date":  "2026-12-03",
+                       "price_usd_per_barrel":  99.52
+                   },
+                   {
+                       "observation_date":  "2026-12-04",
+                       "price_usd_per_barrel":  96.89
+                   },
+                   {
+                       "observation_date":  "2026-12-07",
+                       "price_usd_per_barrel":  95.19
+                   },
+                   {
+                       "observation_date":  "2026-12-08",
+                       "price_usd_per_barrel":  101.36
                    }
                ]
 }
