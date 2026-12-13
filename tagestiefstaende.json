@@ -20,19 +20,19 @@
     {
         "station_id":  1354682,
         "name":  "Jet B54",
-        "low_price":  1.633,
-        "low_at":  "2026-12-13 07:00:01"
+        "low_price":  1.629,
+        "low_at":  "2026-12-13 08:00:01"
     },
     {
         "station_id":  1354928,
         "name":  "Jet West",
-        "low_price":  1.658,
-        "low_at":  "2026-12-13 00:00:01"
+        "low_price":  1.646,
+        "low_at":  "2026-12-13 08:00:01"
     },
     {
         "station_id":  1471187,
         "name":  "Turmöl B54",
-        "low_price":  1.629,
-        "low_at":  "2026-12-13 06:00:01"
+        "low_price":  1.628,
+        "low_at":  "2026-12-13 08:00:01"
     }
 ]
