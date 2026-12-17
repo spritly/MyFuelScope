@@ -14,14 +14,14 @@
     {
         "station_id":  35847,
         "name":  "BP Frohsdorf",
-        "low_price":  1.669,
-        "low_at":  "2026-12-17 00:00:01"
+        "low_price":  1.619,
+        "low_at":  "2026-12-17 12:00:01"
     },
     {
         "station_id":  1354682,
         "name":  "Jet B54",
-        "low_price":  1.617,
-        "low_at":  "2026-12-17 11:00:02"
+        "low_price":  1.616,
+        "low_at":  "2026-12-17 12:00:01"
     },
     {
         "station_id":  1354928,
