@@ -1,12 +1,21 @@
 [
     {
+        "station_id":  1354682,
+        "name":  "Jet B54",
+        "address":  "Günser Straße 92",
+        "postal_code":  "2700",
+        "city":  "Wiener Neustadt",
+        "captured_at":  "2026-12-28 19:00:01",
+        "price_eur":  1.642
+    },
+    {
         "station_id":  1471187,
         "name":  "Turmöl B54",
         "address":  "Günser Straße 28",
         "postal_code":  "2700",
         "city":  "Wiener Neustadt",
-        "captured_at":  "2026-12-28 18:00:01",
-        "price_eur":  1.67
+        "captured_at":  "2026-12-28 19:00:01",
+        "price_eur":  1.664
     },
     {
         "station_id":  1126532,
@@ -27,22 +36,13 @@
         "price_eur":  1.671
     },
     {
-        "station_id":  1354682,
-        "name":  "Jet B54",
-        "address":  "Günser Straße 92",
-        "postal_code":  "2700",
-        "city":  "Wiener Neustadt",
-        "captured_at":  "2026-12-28 18:00:01",
-        "price_eur":  1.675
-    },
-    {
         "station_id":  1354928,
         "name":  "Jet West",
         "address":  "Puchberger Straße 1",
         "postal_code":  "2700",
         "city":  "Wiener Neustadt",
-        "captured_at":  "2026-12-28 18:00:01",
-        "price_eur":  1.675
+        "captured_at":  "2026-12-28 19:00:01",
+        "price_eur":  1.673
     },
     {
         "station_id":  35847,
@@ -50,7 +50,7 @@
         "address":  "Wiener Neustädter Straße 5",
         "postal_code":  "2821",
         "city":  "Lanzenkirchen",
-        "captured_at":  "2026-12-28 18:00:01",
+        "captured_at":  "2026-12-28 19:00:01",
         "price_eur":  1.679
     }
 ]
