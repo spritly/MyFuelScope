@@ -2,20 +2,20 @@
     {
         "station_id":  1126532,
         "name":  "Avanti Metro",
-        "low_price":  1.633,
-        "low_at":  "2026-12-29 00:00:01"
+        "low_price":  1.632,
+        "low_at":  "2026-12-29 07:00:01"
     },
     {
         "station_id":  1354801,
         "name":  "Avanti West",
-        "low_price":  1.633,
-        "low_at":  "2026-12-29 00:00:01"
+        "low_price":  1.632,
+        "low_at":  "2026-12-29 07:00:01"
     },
     {
         "station_id":  35847,
         "name":  "BP Frohsdorf",
-        "low_price":  1.649,
-        "low_at":  "2026-12-29 00:00:01"
+        "low_price":  1.639,
+        "low_at":  "2026-12-29 07:00:01"
     },
     {
         "station_id":  1354682,
@@ -26,8 +26,8 @@
     {
         "station_id":  1354928,
         "name":  "Jet West",
-        "low_price":  1.639,
-        "low_at":  "2026-12-29 00:00:01"
+        "low_price":  1.638,
+        "low_at":  "2026-12-29 07:00:01"
     },
     {
         "station_id":  1471187,
