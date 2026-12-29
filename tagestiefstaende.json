@@ -20,14 +20,14 @@
     {
         "station_id":  1354682,
         "name":  "Jet B54",
-        "low_price":  1.637,
-        "low_at":  "2026-12-29 06:00:02"
+        "low_price":  1.599,
+        "low_at":  "2026-12-29 08:00:01"
     },
     {
         "station_id":  1354928,
         "name":  "Jet West",
-        "low_price":  1.638,
-        "low_at":  "2026-12-29 07:00:01"
+        "low_price":  1.637,
+        "low_at":  "2026-12-29 08:00:01"
     },
     {
         "station_id":  1471187,
