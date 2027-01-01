@@ -2,14 +2,14 @@
     {
         "station_id":  1126532,
         "name":  "Avanti Metro",
-        "low_price":  1.614,
-        "low_at":  "2027-01-01 09:00:01"
+        "low_price":  1.609,
+        "low_at":  "2027-01-01 10:00:02"
     },
     {
         "station_id":  1354801,
         "name":  "Avanti West",
-        "low_price":  1.614,
-        "low_at":  "2027-01-01 09:00:01"
+        "low_price":  1.609,
+        "low_at":  "2027-01-01 10:00:02"
     },
     {
         "station_id":  35847,
@@ -26,8 +26,8 @@
     {
         "station_id":  1354928,
         "name":  "Jet West",
-        "low_price":  1.659,
-        "low_at":  "2027-01-01 00:00:02"
+        "low_price":  1.619,
+        "low_at":  "2027-01-01 10:00:02"
     },
     {
         "station_id":  1471187,
